@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsPulse Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Smooth Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #6366f1;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #6366f1;
+        }
+
+        /* Custom Scrollbar for table */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+
+<body class="text-slate-600">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                        <i class="fas fa-newspaper text-lg"></i>
+                    </div>
+                    <span class="font-bold text-xl text-slate-800 tracking-tight">NewsPulse</span>
+                </div>
+                <a href="/logout"
+                    class="group flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-indigo-600 transition-colors">
+                    <span>Logout</span>
+                    <i class="fas fa-sign-out-alt group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto px-4 py-12">
+
+        <!-- Welcome Header -->
+        <div class="mb-10 text-center max-w-2xl mx-auto">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Your News Briefing</h1>
+            <p class="text-lg text-slate-500">Configure your personal AI news anchor. Choose your topics, set your
+                schedule, and let us handle the rest.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left Column: Settings (8 cols) -->
+            <div class="lg:col-span-8 space-y-8">
+
+                <!-- Settings Card -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden relative">
+
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay"
+                        class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-20 transition-opacity duration-200">
+                        <i class="fas fa-circle-notch fa-spin text-4xl text-indigo-600 mb-3"></i>
+                        <p class="text-sm text-slate-500 font-medium animate-pulse">Syncing preferences...</p>
+                    </div>
+
+                    <!-- Card Header -->
+                    <div
+                        class="bg-slate-50/50 px-8 py-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Configuration</h3>
+                            <p class="text-sm text-slate-500">Manage your delivery settings</p>
+                        </div>
+
+                        <!-- Active/Paused Toggle -->
+                        <div
+                            class="flex items-center bg-white border border-slate-200 rounded-full px-4 py-2 shadow-sm">
+                            <span class="mr-3 text-xs font-bold uppercase tracking-wider text-slate-400">Bot
+                                Status</span>
+                            <div class="relative inline-block w-10 align-middle select-none">
+                                <input type="checkbox" name="toggle" id="paused"
+                                    class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 left-0 top-0 border-slate-300 shadow-sm" />
+                                <label for="paused"
+                                    class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-200 cursor-pointer transition-colors duration-300"></label>
+                            </div>
+                            <span id="statusLabel" class="ml-3 text-sm font-bold text-slate-400 w-16">Inactive</span>
+                        </div>
+                    </div>
+
+                    <div class="p-8 space-y-8">
+
+                        <!-- Category Selection -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Topic of Interest</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i
+                                        class="fas fa-hashtag text-slate-400 group-focus-within:text-indigo-500 transition-colors"></i>
+                                </div>
+                                <select id="category"
+                                    class="pl-11 block w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white p-3.5 transition-all outline-none cursor-pointer appearance-none font-medium">
+                                    <option value="general">General News</option>
+                                    <option value="technology">Technology & AI</option>
+                                    <option value="business">Business & Finance</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="health">Health & Science</option>
+                                    <option value="entertainment">Entertainment</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                                    <i class="fas fa-chevron-down text-slate-400 text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Frequency Selection -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-3">Delivery Frequency</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <!-- Daily Option -->
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="frequency" value="daily" class="peer sr-only" checked
+                                        onchange="toggleTime()">
+                                    <div
+                                        class="h-full rounded-xl border-2 border-slate-100 bg-white p-5 hover:border-indigo-100 hover:shadow-md peer-checked:border-indigo-600 peer-checked:bg-indigo-50/30 transition-all duration-200 flex flex-col items-center justify-center text-center gap-3">
+                                        <div
+                                            class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center peer-checked:bg-indigo-600 peer-checked:text-white transition-colors">
+                                            <i class="fas fa-sun text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-800">Daily Digest</div>
+                                            <div class="text-xs text-slate-500 mt-1">One summary per day</div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="absolute top-3 right-3 opacity-0 peer-checked:opacity-100 text-indigo-600 transition-opacity">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </label>
+
+                                <!-- Hourly Option -->
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="frequency" value="hourly" class="peer sr-only"
+                                        onchange="toggleTime()">
+                                    <div
+                                        class="h-full rounded-xl border-2 border-slate-100 bg-white p-5 hover:border-indigo-100 hover:shadow-md peer-checked:border-indigo-600 peer-checked:bg-indigo-50/30 transition-all duration-200 flex flex-col items-center justify-center text-center gap-3">
+                                        <div
+                                            class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center peer-checked:bg-indigo-600 peer-checked:text-white transition-colors">
+                                            <i class="fas fa-bolt text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-800">Hourly Updates</div>
+                                            <div class="text-xs text-slate-500 mt-1">Flash briefings every hour</div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="absolute top-3 right-3 opacity-0 peer-checked:opacity-100 text-indigo-600 transition-opacity">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Time Settings -->
+                        <div id="timeSettings" class="bg-slate-50 rounded-xl p-6 border border-slate-100">
+                            <div id="dailyBox">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Preferred Time</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="time" id="time"
+                                        class="block w-full sm:w-48 bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm font-medium">
+                                    <span class="text-xs text-slate-500 hidden sm:inline">Local time</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2 flex items-center">
+                                    <i class="fas fa-info-circle mr-1.5 text-indigo-500"></i>
+                                    We'll send your digest at this time every day.
+                                </p>
+                            </div>
+
+                            <div id="hourlyBox" class="hidden">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Minute Marker</label>
+                                <div class="flex items-center gap-3">
+                                    <select id="minute"
+                                        class="block w-full sm:w-48 bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm font-medium cursor-pointer">
+                                        <option value="00">:00 (Top of hour)</option>
+                                        <option value="15">:15 (Quarter past)</option>
+                                        <option value="30">:30 (Half past)</option>
+                                        <option value="45">:45 (Quarter to)</option>
+                                    </select>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2 flex items-center">
+                                    <i class="fas fa-info-circle mr-1.5 text-indigo-500"></i>
+                                    You'll receive an email every hour at this minute.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="pt-2">
+                            <button onclick="save()"
+                                class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex justify-center items-center gap-3">
+                                <i class="fas fa-save text-lg"></i>
+                                <span>Save Changes</span>
+                            </button>
+                            <div id="msg" class="mt-3 text-center text-sm font-semibold min-h-[1.5rem]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Section -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-white px-8 py-5 border-b border-slate-100 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-history text-slate-400"></i>
+                            <h3 class="font-bold text-slate-800">Activity Log</h3>
+                        </div>
+                        <button onclick="fetchHistory()"
+                            class="text-indigo-600 hover:text-indigo-700 text-xs font-bold uppercase tracking-wide hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fas fa-sync-alt mr-1"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left whitespace-nowrap">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50/50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                                    <th class="px-6 py-4">Topic</th>
+                                    <th class="px-6 py-4">Schedule</th>
+                                    <th class="px-6 py-4">Timing</th>
+                                    <th class="px-6 py-4 text-right">Last Delivery</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody" class="divide-y divide-slate-50 text-sm">
+                                <tr>
+                                    <td colspan="4" class="px-6 py-10 text-center text-slate-400">
+                                        <i class="fas fa-circle-notch fa-spin mr-2"></i>Loading history...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Status (4 cols) -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Status Card -->
+                <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
+                    <!-- Background Pattern -->
+                    <div
+                        class="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-indigo-500 rounded-full mix-blend-multiply filter blur-2xl opacity-20">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 -mb-4 -ml-4 w-32 h-32 bg-violet-500 rounded-full mix-blend-multiply filter blur-2xl opacity-20">
+                    </div>
+
+                    <div class="relative z-10">
+                        <h4 class="font-bold text-lg mb-6">System Status</h4>
+
+                        <div class="space-y-6">
+                            <!-- Service 1 -->
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-sm">Email Service</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">SMTP Server Operational</p>
+                                </div>
+                                <div class="ml-auto">
+                                    <span
+                                        class="inline-flex w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
+                                </div>
+                            </div>
+
+                            <!-- Service 2 -->
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-sm">AI Summarizer</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Llama 3.1 Model Ready</p>
+                                </div>
+                                <div class="ml-auto">
+                                    <span class="inline-flex w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"
+                                        style="animation-delay: 150ms;"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-slate-800/50 text-center">
+                            <p class="text-xs text-slate-500">System Version 2.4.0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Card -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-2">Need Help?</h4>
+                    <p class="text-sm text-slate-500 mb-4">Not receiving emails? Check your spam folder or ensure your
+                        API keys are active.</p>
+                    <a href="#"
+                        class="text-sm font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+                        Contact Support <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Load Data on Startup ---
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchPreferences();
+            fetchHistory();
+        });
+
+        function fetchPreferences() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+
+            fetch("/get_preferences")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        const p = data.data;
+
+                        if (p.category) document.getElementById('category').value = p.category;
+                        if (p.frequency) {
+                            const radio = document.querySelector(`input[name="frequency"][value="${p.frequency}"]`);
+                            if (radio) {
+                                radio.checked = true;
+                                toggleTime();
+                            }
+                        }
+                        if (p.time) document.getElementById('time').value = p.time;
+                        if (p.minute) document.getElementById('minute').value = p.minute;
+
+                        // Handle Pause State (If backend sends it, currently purely frontend toggle logic here,
+                        // assuming backend defaults to active if not present)
+                        if (p.paused === "1") {
+                            document.getElementById('paused').checked = false;
+                            updateStatusLabel(false);
+                        }
+                    }
+                })
+                .catch(err => console.log("Fetch error", err))
+                .finally(() => {
+                    if (overlay) overlay.classList.add('hidden');
+                });
+        }
+
+        // --- 2. Fetch History Logic ---
+        function fetchHistory() {
+            const tbody = document.getElementById('historyTableBody');
+
+            fetch("/get_history")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.history && data.history.length > 0) {
+                        tbody.innerHTML = '';
+
+                        data.history.forEach(item => {
+                            const row = document.createElement('tr');
+                            row.className = "hover:bg-slate-50/80 transition-colors group";
+
+                            // Determine Time Display
+                            let timeDisplay = '-';
+                            if (item.frequency === 'daily') timeDisplay = item.time || 'Not set';
+                            if (item.frequency === 'hourly') timeDisplay = ':' + (item.minute || '00');
+
+                            // Determine Status Badge for Last Sent
+                            let sentStatus = '';
+                            if (!item.last_sent || item.last_sent === 'Pending') {
+                                sentStatus = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pending
+                                              </span>`;
+                            } else {
+                                sentStatus = `<span class="text-slate-600 font-medium">${item.last_sent}</span>`;
+                            }
+
+                            row.innerHTML = `
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors">
+                                            <i class="fas fa-tag"></i>
+                                        </div>
+                                        <span class="font-semibold text-slate-700 capitalize">${item.category || 'Unknown'}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${item.frequency === 'daily' ? 'bg-orange-100 text-orange-700' : 'bg-purple-100 text-purple-700'} capitalize border border-transparent">
+                                        ${item.frequency || 'N/A'}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-slate-500 font-medium font-mono text-xs">${timeDisplay}</td>
+                                <td class="px-6 py-4 text-right">${sentStatus}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center justify-center text-slate-400">
+                                        <i class="far fa-folder-open text-3xl mb-3 opacity-50"></i>
+                                        <p class="text-sm">No history records found.</p>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }
+                })
+                .catch(err => {
+                    tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-red-400 text-sm">Unable to connect to history service.</td></tr>';
+                });
+        }
+
+        // --- 3. UI Interaction Logic ---
+        function toggleTime() {
+            const freq = document.querySelector('input[name="frequency"]:checked').value;
+            const dailyBox = document.getElementById('dailyBox');
+            const hourlyBox = document.getElementById('hourlyBox');
+
+            if (freq === "daily") {
+                dailyBox.classList.remove('hidden');
+                hourlyBox.classList.add('hidden');
+            } else {
+                dailyBox.classList.add('hidden');
+                hourlyBox.classList.remove('hidden');
+            }
+        }
+
+        function updateStatusLabel(isActive) {
+            const label = document.getElementById('statusLabel');
+            if (isActive) {
+                label.innerText = "Active";
+                label.classList.remove('text-slate-400');
+                label.classList.add('text-indigo-600');
+            } else {
+                label.innerText = "Inactive";
+                label.classList.add('text-slate-400');
+                label.classList.remove('text-indigo-600');
+            }
+        }
+
+        document.getElementById('paused').addEventListener('change', function () {
+            updateStatusLabel(this.checked);
+        });
+
+        // Initialize default UI state
+        document.getElementById('paused').checked = true;
+        updateStatusLabel(true);
+
+
+        // --- 4. Save Logic ---
+        function save() {
+            const btn = document.querySelector('button[onclick="save()"]');
+            const msg = document.getElementById('msg');
+            const category = document.getElementById('category').value;
+            const frequency = document.querySelector('input[name="frequency"]:checked').value;
+            const time = document.getElementById('time').value;
+            const minute = document.getElementById('minute').value;
+
+            // Logic: Checkbox Checked = Active (0), Unchecked = Paused (1)
+            const isPaused = document.getElementById('paused').checked ? "0" : "1";
+
+            const originalBtnContent = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin text-lg"></i><span>Saving...</span>';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            msg.innerText = "";
+            msg.className = "mt-3 text-center text-sm font-semibold min-h-[1.5rem]";
+
+            fetch("/save_preferences", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    category: category,
+                    frequency: frequency,
+                    time: time,
+                    minute: minute,
+                    paused: isPaused
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        msg.className = "mt-3 text-center text-sm font-semibold text-emerald-600 min-h-[1.5rem] bg-emerald-50 py-2 rounded-lg border border-emerald-100";
+                        msg.innerHTML = '<i class="fas fa-check-circle mr-1.5"></i> Settings saved successfully';
+                        fetchHistory();
+                    } else {
+                        throw new Error('Save failed');
+                    }
+                })
+                .catch(err => {
+                    msg.className = "mt-3 text-center text-sm font-semibold text-rose-600 min-h-[1.5rem] bg-rose-50 py-2 rounded-lg border border-rose-100";
+                    msg.innerHTML = '<i class="fas fa-exclamation-circle mr-1.5"></i> Could not save settings';
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        btn.innerHTML = originalBtnContent;
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    }, 800);
+                });
+        }
+    </script>
+</body>
+
+</html>

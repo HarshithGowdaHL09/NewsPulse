@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Card Container -->
+    <div
+        class="bg-white rounded-2xl shadow-lg border border-gray-100 w-full max-w-md overflow-hidden transform transition-all">
+
+        <!-- Header Section (White Theme) -->
+        <div class="px-8 pt-10 pb-4 text-center">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600 mb-4">
+                <i class="fas fa-user text-lg"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+            <p class="text-gray-500 mt-2 text-sm">Enter your credentials to access your account</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="px-8 pb-10 pt-2">
+            <div class="space-y-5">
+                <!-- Email Input -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="email">Email Address</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input id="email" type="email"
+                            class="pl-10 block w-full border border-gray-200 rounded-lg px-4 py-3 text-gray-900 bg-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition duration-200"
+                            placeholder="name@company.com">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-sm font-semibold text-gray-700" for="password">Password</label>
+                        <a href="#" class="text-xs font-medium text-blue-600 hover:text-blue-500">Forgot?</a>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input id="password" type="password"
+                            class="pl-10 block w-full border border-gray-200 rounded-lg px-4 py-3 text-gray-900 bg-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition duration-200"
+                            placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button onclick="login()"
+                    class="w-full bg-gray-900 hover:bg-black text-white font-semibold py-3 px-4 rounded-lg shadow-sm hover:shadow-md transform active:scale-[0.98] transition-all duration-200 flex justify-center items-center gap-2">
+                    <span>Sign In</span>
+                    <i class="fas fa-arrow-right text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Message Container -->
+            <div id="msg" class="mt-4 text-center text-sm font-medium min-h-[1.25rem]"></div>
+
+            <!-- Footer Links -->
+            <div class="mt-8 text-center text-gray-500 text-sm">
+                Don't have an account?
+                <a href="/register" class="text-blue-600 hover:text-blue-700 font-semibold hover:underline ml-1">Sign
+                    up</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            // Explicitly getting elements
+            const emailVal = document.getElementById('email').value;
+            const passwordVal = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+            const btn = document.querySelector('button');
+
+            // Reset message
+            msg.innerText = "";
+            msg.className = "mt-4 text-center text-sm font-medium min-h-[1.25rem]";
+
+            // Basic Client-side Validation
+            if (!emailVal || !passwordVal) {
+                msg.innerText = "Please fill in all fields.";
+                msg.className = "mt-4 text-center text-sm font-medium text-red-500 min-h-[1.25rem]";
+                return;
+            }
+
+            // Visual loading state
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            msg.innerText = "Logging in...";
+            msg.classList.add('text-gray-500');
+
+            // Backend Logic
+            fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: emailVal,
+                    password: passwordVal
+                })
+            })
+                .then(res => {
+                    if (!res.ok && res.status !== 200) {
+                        // Robustness check for preview environment
+                        if (res.status === 404) throw new Error("Backend endpoint /login not found");
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        msg.className = "mt-4 text-center text-sm font-medium text-emerald-600 min-h-[1.25rem]";
+                        msg.innerText = "Login successful! Redirecting...";
+                        setTimeout(() => {
+                            window.location = "/dashboard";
+                        }, 800);
+                        // We don't re-enable the button here to prevent double submission during redirect
+                    } else {
+                        msg.className = "mt-4 text-center text-sm font-medium text-red-500 min-h-[1.25rem]";
+                        msg.innerText = "Invalid email or password";
+
+                        // Restore button state on error
+                        btn.innerHTML = originalContent;
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    msg.className = "mt-4 text-center text-sm font-medium text-red-500 min-h-[1.25rem]";
+                    msg.innerText = "Server error. Please try again.";
+
+                    // Restore button state on error
+                    btn.innerHTML = originalContent;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                });
+        }
+    </script>
+
+</body>
+
+</html>
